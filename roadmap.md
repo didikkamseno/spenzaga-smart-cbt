@@ -1,0 +1,3 @@
+- [ ] Add school name/logo editing in admin settings and apply branding across app and certificates.
+- [ ] Add safe rich-text editing with image insertion for question and paragraph fields.
+- [ ] Verify typecheck, relevant tests, preview, and commit changes.
