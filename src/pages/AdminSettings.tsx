@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
-import { KeyRound, Loader2, Save, UserCog } from "lucide-react";
+import { KeyRound, Loader2, Save, UserCog, School, ImagePlus } from "lucide-react";
+import { useSchoolSettings } from "@/context/SchoolSettingsContext";
 
 const AdminSettings = () => {
   const navigate = useNavigate();
+  const { schoolName, schoolLogo, saveSchoolSettings } = useSchoolSettings();
   const [adminKey, setAdminKey] = useState<string | null>(null);
   const [currentUsername, setCurrentUsername] = useState("");
   const [username, setUsername] = useState("");
@@ -18,6 +20,14 @@ const AdminSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [schoolNameInput, setSchoolNameInput] = useState("");
+  const [schoolLogoInput, setSchoolLogoInput] = useState("");
+  const [savingSchool, setSavingSchool] = useState(false);
+
+  useEffect(() => {
+    setSchoolNameInput(schoolName);
+    setSchoolLogoInput(schoolLogo);
+  }, [schoolName, schoolLogo]);
 
   useEffect(() => {
     const load = async () => {
@@ -101,6 +111,17 @@ const AdminSettings = () => {
     setSaving(false);
   };
 
+  const handleSaveSchool = async () => {
+    setSavingSchool(true);
+    try {
+      await saveSchoolSettings({ schoolName: schoolNameInput, schoolLogo: schoolLogoInput.trim() });
+      toast({ title: "Berhasil", description: "Nama dan logo sekolah berhasil diperbarui." });
+    } catch {
+      toast({ title: "Gagal menyimpan", description: "Pengaturan sekolah belum dapat disimpan. Coba lagi.", variant: "destructive" });
+    }
+    setSavingSchool(false);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -111,6 +132,55 @@ const AdminSettings = () => {
 
   return (
     <div className="max-w-xl mx-auto space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <School className="w-5 h-5 text-primary" />
+            Identitas Sekolah
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Perubahan disimpan di pengaturan sekolah dan digunakan pada halaman siswa serta sertifikat.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <label htmlFor="school-name" className="text-sm text-foreground mb-1.5 block">Nama Sekolah</label>
+            <Input id="school-name" value={schoolNameInput} maxLength={120} onChange={(e) => setSchoolNameInput(e.target.value)} className="h-11" />
+          </div>
+          <div>
+            <label htmlFor="school-logo" className="text-sm text-foreground mb-1.5 block">Tautan Logo Sekolah</label>
+            <Input
+              id="school-logo"
+              type="url"
+              inputMode="url"
+              placeholder="https://contoh.id/logo.png"
+              value={schoolLogoInput}
+              maxLength={2048}
+              onChange={(e) => setSchoolLogoInput(e.target.value)}
+              className="h-11"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">Gunakan tautan HTTPS langsung ke gambar PNG, JPG, atau WEBP.</p>
+          </div>
+          <div className="flex items-center gap-4 rounded-lg border bg-secondary/30 p-3">
+            {schoolLogoInput.trim() ? (
+              <img src={schoolLogoInput.trim()} alt={`Logo ${schoolNameInput || "sekolah"}`} className="h-16 w-16 shrink-0 rounded-lg bg-background object-contain p-1" />
+            ) : (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ImagePlus className="h-6 w-6" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="font-medium text-foreground">Pratinjau</p>
+              <p className="truncate text-sm text-muted-foreground">{schoolNameInput || "Nama sekolah"}</p>
+            </div>
+          </div>
+          <Button className="w-full h-11 gap-2" onClick={handleSaveSchool} disabled={savingSchool || !schoolNameInput.trim()}>
+            {savingSchool ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {savingSchool ? "Menyimpan..." : "Simpan Identitas Sekolah"}
+          </Button>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">

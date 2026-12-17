@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Shield, Loader2 } from "lucide-react";
+import { useSchoolSettings } from "@/context/SchoolSettingsContext";
 
 const AdminLogin = () => {
   const [username, setUsername] = useState("");
@@ -12,6 +13,7 @@ const AdminLogin = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { schoolName, schoolLogo } = useSchoolSettings();
 
   const handleLogin = async () => {
     if (!username.trim() || !password.trim()) return;
@@ -44,11 +46,15 @@ const AdminLogin = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-xl border-0 animate-fade-in">
         <CardHeader className="text-center pb-2 pt-8">
-          <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
-            <Shield className="w-8 h-8 text-primary" />
-          </div>
+          {schoolLogo ? (
+            <img src={schoolLogo} alt={`Logo ${schoolName}`} className="w-16 h-16 mx-auto mb-4 object-contain" />
+          ) : (
+            <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center">
+              <Shield className="w-8 h-8 text-primary" />
+            </div>
+          )}
           <h1 className="text-2xl font-bold text-primary">Admin Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">SMP Negeri 1 Purbalingga</p>
+          <p className="text-muted-foreground text-sm mt-1">{schoolName}</p>
         </CardHeader>
         <CardContent className="space-y-4 px-8 pb-8">
           <div>

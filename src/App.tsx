@@ -23,6 +23,7 @@ import AdminAnswerAnalysis from "./pages/AdminAnswerAnalysis";
 import AdminExams from "./pages/AdminExams";
 import AdminClasses from "./pages/AdminClasses";
 import AdminSettings from "./pages/AdminSettings";
+import { SchoolSettingsProvider } from "@/context/SchoolSettingsContext";
 
 const queryClient = new QueryClient();
 
@@ -31,9 +32,10 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <ExamProvider>
-        <BrowserRouter>
-          <Routes>
+      <SchoolSettingsProvider>
+        <ExamProvider>
+          <BrowserRouter>
+            <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/confirmation" element={<Confirmation />} />
             <Route path="/exam" element={<Exam />} />
@@ -54,9 +56,10 @@ const App = () => (
               <Route path="settings" element={<AdminSettings />} />
             </Route>
             <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </ExamProvider>
+            </Routes>
+          </BrowserRouter>
+        </ExamProvider>
+      </SchoolSettingsProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

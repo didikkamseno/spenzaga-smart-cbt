@@ -3,6 +3,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { CheckCircle2, XCircle } from "lucide-react";
+import RichTextContent from "@/components/RichTextContent";
 
 const clean = (s: string) => s.replace(/^\*/, "");
 
@@ -77,13 +78,10 @@ const AdminReviewDialog = ({ open, onOpenChange, questions, score, studentName }
                   )}
 
                   {q.question_paragraph && (
-                    <div
-                      className="bg-secondary/50 rounded-lg p-3 mb-2 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: q.question_paragraph }}
-                    />
+                    <RichTextContent html={q.question_paragraph} className="bg-secondary/50 rounded-lg p-3 mb-2 leading-relaxed" />
                   )}
 
-                  <p className="mb-2">{q.question_text}</p>
+                  <RichTextContent html={q.question_text} className="mb-2" />
 
                   {["TF", "MC", "MR"].includes(q.question_type) && (
                     <div className="space-y-1.5 mb-2">

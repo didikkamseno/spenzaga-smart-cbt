@@ -10,6 +10,7 @@ import {
 import { Download, Loader2 } from "lucide-react";
 import { useAdminExam } from "@/context/AdminExamContext";
 import { questionsPath, scoresPath } from "@/lib/exams";
+import { getRichTextPlainText } from "@/lib/richText";
 
 const AdminAnalysis = () => {
   const { examId } = useAdminExam();
@@ -110,7 +111,7 @@ const AdminAnalysis = () => {
 
     return {
       id: q.question_id,
-      text: q.question_text,
+      text: getRichTextPlainText(q.question_text),
       type: q.question_type,
       difficulty: Math.round(difficulty * 100) / 100,
       diffLabel,

@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AdminExamProvider } from "@/context/AdminExamContext";
 import AdminExamSelector from "@/components/AdminExamSelector";
+import { useSchoolSettings } from "@/context/SchoolSettingsContext";
 
 const navItems = [
   { path: "/admin/exams", label: "Paket Ujian", icon: CalendarClock },
@@ -25,6 +26,7 @@ const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { schoolName, schoolLogo } = useSchoolSettings();
 
   useEffect(() => {
     const admin = sessionStorage.getItem("cbt_admin");
@@ -52,12 +54,16 @@ const AdminLayout = () => {
         )}
       >
         <div className="p-5 border-b border-border flex items-center gap-3">
-          <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary" />
-          </div>
+          {schoolLogo ? (
+            <img src={schoolLogo} alt={`Logo ${schoolName}`} className="w-9 h-9 rounded-lg object-contain" />
+          ) : (
+            <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+              <Shield className="w-5 h-5 text-primary" />
+            </div>
+          )}
           <div>
             <h2 className="font-bold text-sm text-foreground">Admin CBT</h2>
-            <p className="text-xs text-muted-foreground">SMPN 1 Purbalingga</p>
+            <p className="text-xs text-muted-foreground max-w-36 truncate">{schoolName}</p>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X className="w-5 h-5" />

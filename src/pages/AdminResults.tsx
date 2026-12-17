@@ -16,9 +16,11 @@ import {
 import { Download, Search, Loader2, Trophy, RefreshCw, Eye, Award } from "lucide-react";
 import { useAdminExam } from "@/context/AdminExamContext";
 import { questionsPath, scoresPath } from "@/lib/exams";
+import { useSchoolSettings } from "@/context/SchoolSettingsContext";
 
 const AdminResults = () => {
   const { examId, activeExam } = useAdminExam();
+  const { schoolName, schoolLogo } = useSchoolSettings();
   const [students, setStudents] = useState<Student[]>([]);
   const [scores, setScores] = useState<any[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -176,10 +178,12 @@ const AdminResults = () => {
                         variant="outline"
                         className="gap-1.5"
                         onClick={() =>
-                          generateCertificatePdf(
+                          void generateCertificatePdf(
                             { student_id: m.student_id, absen: m.absen, nis: m.nis, name: m.name, class: m.class },
                             m as ScoreRecord,
-                            m.percentage
+                            m.percentage,
+                            schoolName,
+                            schoolLogo,
                           )
                         }
                       >

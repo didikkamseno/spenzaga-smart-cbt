@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import RichTextContent from "@/components/RichTextContent";
 
 interface Props {
   question: Question;
@@ -183,10 +184,10 @@ const QuestionCard = ({ question, index, answer, onChange, hideHeader }: Props) 
       {renderMedia()}
 
       {question.question_paragraph && (
-        <div className="bg-secondary/50 rounded-xl p-4 mb-4 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: question.question_paragraph }} />
+        <RichTextContent html={question.question_paragraph} className="bg-secondary/50 rounded-xl p-4 mb-4 text-sm leading-relaxed" />
       )}
 
-      <p className="font-semibold text-foreground mb-4 text-base leading-relaxed">{question.question_text}</p>
+      <RichTextContent html={question.question_text} className="font-semibold text-foreground mb-4 text-base leading-relaxed" />
 
       {renderAnswers()}
     </div>

@@ -35,6 +35,10 @@ export const SchoolSettingsProvider = ({ children }: { children: ReactNode }) =>
       .catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    document.title = `CBT - ${settings.schoolName}`;
+  }, [settings.schoolName]);
+
   const saveSchoolSettings = async (next: SchoolSettings) => {
     const normalized = {
       schoolName: next.schoolName.trim() || DEFAULT_SCHOOL_NAME,

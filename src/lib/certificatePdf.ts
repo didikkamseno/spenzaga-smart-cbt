@@ -1,7 +1,31 @@
 import jsPDF from "jspdf";
 import { ScoreRecord, Student } from "@/types/exam";
 
-export const generateCertificatePdf = (student: Student, score: ScoreRecord, scoreValue: number | string) => {
+const loadLogo = (url: string) => new Promise<string>((resolve, reject) => {
+  const image = new Image();
+  if (!url.startsWith("data:")) image.crossOrigin = "anonymous";
+  image.onload = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext("2d")?.drawImage(image, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    } catch (error) {
+      reject(error);
+    }
+  };
+  image.onerror = reject;
+  image.src = url;
+});
+
+export const generateCertificatePdf = async (
+  student: Student,
+  score: ScoreRecord,
+  scoreValue: number | string,
+  schoolName = "SMP Negeri 1 Purbalingga",
+  schoolLogo = "",
+) => {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const w = 297;
   const h = 210;
@@ -22,10 +46,19 @@ export const generateCertificatePdf = (student: Student, score: ScoreRecord, sco
 
   const cx = w / 2;
 
+  if (schoolLogo) {
+    try {
+      const logoData = await loadLogo(schoolLogo);
+      doc.addImage(logoData, "PNG", cx - 7, 15, 14, 14);
+    } catch {
+      // The certificate remains available if the school's image host blocks image export.
+    }
+  }
+
   doc.setFontSize(11);
   doc.setTextColor(26, 68, 128);
   doc.setFont("helvetica", "normal");
-  doc.text("SMP NEGERI 1 PURBALINGGA", cx, 35, { align: "center" });
+  doc.text(doc.splitTextToSize(schoolName.toLocaleUpperCase(), 245), cx, 35, { align: "center" });
 
   doc.setFontSize(28);
   doc.setFont("helvetica", "bold");

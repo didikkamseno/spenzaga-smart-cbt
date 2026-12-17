@@ -7,6 +7,7 @@ import { questionsPath } from "@/lib/exams";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle2, XCircle, Clock } from "lucide-react";
+import RichTextContent from "@/components/RichTextContent";
 
 const clean = (s: string) => s.replace(/^\*/, "");
 
@@ -122,11 +123,11 @@ const Review = () => {
 
                     {/* Paragraph */}
                     {q.question_paragraph && (
-                      <div className="bg-secondary/50 rounded-lg p-3 mb-2 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: q.question_paragraph }} />
+                      <RichTextContent html={q.question_paragraph} className="bg-secondary/50 rounded-lg p-3 mb-2 text-sm leading-relaxed" />
                     )}
 
                     {/* Question text */}
-                    <p className="font-medium text-foreground mb-3">{q.question_text}</p>
+                    <RichTextContent html={q.question_text} className="font-medium text-foreground mb-3" />
 
                     {/* Options display */}
                     {["TF", "MC", "MR"].includes(q.question_type) && (

@@ -5,7 +5,6 @@ import { exportToExcel, importFromExcel } from "@/lib/excelUtils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -23,6 +22,8 @@ import { Download, Upload, Plus, Pencil, Trash2, Search, Loader2, AlertTriangle 
 import { useToast } from "@/hooks/use-toast";
 import { useAdminExam } from "@/context/AdminExamContext";
 import { questionsPath, scoresPath } from "@/lib/exams";
+import RichTextEditor from "@/components/RichTextEditor";
+import { getRichTextPlainText, sanitizeRichHtml } from "@/lib/richText";
 
 const typeLabels: Record<string, string> = {
   TF: "Benar/Salah", MC: "Pilihan Ganda", MR: "Jawaban Ganda",
@@ -74,9 +75,14 @@ const AdminQuestions = () => {
   const openEdit = (q: Question) => { setEditQ(q); setForm({ ...q }); setDialogOpen(true); };
 
   const save = async () => {
+    const safeForm = {
+      ...form,
+      question_paragraph: sanitizeRichHtml(form.question_paragraph),
+      question_text: sanitizeRichHtml(form.question_text),
+    };
     const updated = editQ
-      ? questions.map((q) => (q.question_id === editQ.question_id ? { ...form } : q))
-      : [...questions, { ...form }];
+      ? questions.map((q) => (q.question_id === editQ.question_id ? safeForm : q))
+      : [...questions, safeForm];
     await set(ref(db, questionsPath(examId)), updated);
     setQuestions(updated);
     setDialogOpen(false);
@@ -97,8 +103,8 @@ const AdminQuestions = () => {
       question_id: row.question_id || `Q${questions.length + i + 1}`,
       question_type: row.question_type || "MC",
       image: row.image || "", video: row.video || "", audio: row.audio || "",
-      question_paragraph: row.question_paragraph || "",
-      question_text: row.question_text || "",
+      question_paragraph: sanitizeRichHtml(String(row.question_paragraph || "")),
+      question_text: sanitizeRichHtml(String(row.question_text || "")),
       answer_1: row.answer_1 || "", answer_2: row.answer_2 || "",
       answer_3: row.answer_3 || "", answer_4: row.answer_4 || "",
       correct_feedback: row.correct_feedback || "Well done!",
@@ -144,10 +150,10 @@ const AdminQuestions = () => {
   const handleExport = () => exportToExcel(buildRows(), "Bank_Soal");
 
   const filtered = questions.filter(
-    (q) => q.question_text.toLowerCase().includes(search.toLowerCase()) || q.question_id.toLowerCase().includes(search.toLowerCase())
+    (q) => getRichTextPlainText(q.question_text).toLowerCase().includes(search.toLowerCase()) || q.question_id.toLowerCase().includes(search.toLowerCase())
   );
 
-  const deleteQuestionText = deleteId ? questions.find(q => q.question_id === deleteId)?.question_text : "";
+  const deleteQuestionText = deleteId ? getRichTextPlainText(questions.find(q => q.question_id === deleteId)?.question_text || "") : "";
 
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
 
@@ -189,7 +195,7 @@ const AdminQuestions = () => {
                       {typeLabels[q.question_type] || q.question_type}
                     </span>
                   </TableCell>
-                  <TableCell className="max-w-xs truncate">{q.question_text}</TableCell>
+                  <TableCell className="max-w-xs truncate">{getRichTextPlainText(q.question_text)}</TableCell>
                   <TableCell className="text-center">{q.points}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
@@ -223,8 +229,23 @@ const AdminQuestions = () => {
             <Input placeholder="URL Gambar" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
             <Input placeholder="URL Video" value={form.video} onChange={(e) => setForm({ ...form, video: e.target.value })} />
             <Input placeholder="URL Audio" value={form.audio} onChange={(e) => setForm({ ...form, audio: e.target.value })} />
-            <Textarea placeholder="Paragraf (opsional)" value={form.question_paragraph} onChange={(e) => setForm({ ...form, question_paragraph: e.target.value })} />
-            <Textarea placeholder="Teks Soal" value={form.question_text} onChange={(e) => setForm({ ...form, question_text: e.target.value })} />
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Paragraf (opsional)</label>
+              <RichTextEditor
+                placeholder="Ketik paragraf soal..."
+                value={form.question_paragraph}
+                onChange={(value) => setForm({ ...form, question_paragraph: value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Teks Soal</label>
+              <RichTextEditor
+                placeholder="Ketik pertanyaan soal..."
+                minHeight="min-h-36"
+                value={form.question_text}
+                onChange={(value) => setForm({ ...form, question_text: value })}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <Input placeholder="Jawaban 1 (* = benar)" value={form.answer_1} onChange={(e) => setForm({ ...form, answer_1: e.target.value })} />
               <Input placeholder="Jawaban 2" value={form.answer_2} onChange={(e) => setForm({ ...form, answer_2: e.target.value })} />

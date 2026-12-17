@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { LogIn, Loader2 } from "lucide-react";
+import { useSchoolSettings } from "@/context/SchoolSettingsContext";
 
 const Login = () => {
   const [nis, setNis] = useState("");
@@ -14,6 +15,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const { setStudent } = useExam();
   const navigate = useNavigate();
+  const { schoolName, schoolLogo } = useSchoolSettings();
 
   const handleLogin = async () => {
     if (!nis.trim()) return;
@@ -43,16 +45,14 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-xl border-0 animate-fade-in">
         <CardHeader className="text-center pb-2 pt-8">
-          <img
-            src="https://spenzaga.github.io/assets/img/logo.png"
-            alt="Logo SMP Negeri 1 Purbalingga"
-            className="w-24 h-24 mx-auto mb-4 drop-shadow-md"
-          />
+          {schoolLogo && (
+            <img src={schoolLogo} alt={`Logo ${schoolName}`} className="w-24 h-24 mx-auto mb-4 object-contain drop-shadow-md" />
+          )}
           <h1 className="text-2xl font-bold text-primary">
             Computer Based Test
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            SMP Negeri 1 Purbalingga
+            {schoolName}
           </p>
         </CardHeader>
         <CardContent className="space-y-4 px-8 pb-8">
